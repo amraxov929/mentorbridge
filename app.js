@@ -271,6 +271,14 @@ function notif(msg, type) {
 function openModal(id) { document.getElementById(id).classList.add('show'); }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 function fullName(u) { if (!u) return '—'; return [u.title||'', u.name, u.surname].filter(Boolean).join(' '); }
+// innerHTML'e yazilan her kullanici verisi bundan gecmeli (XSS korumasi)
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function hName(u) { return esc(fullName(u)); }
+function initial(u) { return esc(u && u.name ? u.name[0] : '?'); }
 function sbadge(s) { return s==='accepted'||s==='confirmed' ? 'badge-green' : s==='rejected' ? 'badge-red' : 'badge-yellow'; }
 function slabel(s) { return s==='accepted' ? 'Kabul Edildi' : s==='rejected' ? 'Reddedildi' : 'Beklemede'; }
 function salabel(s) { return s==='confirmed' ? 'Onaylandi' : s==='rejected' ? 'Reddedildi' : 'Beklemede'; }
@@ -440,7 +448,7 @@ document.getElementById('s-book-btn').addEventListener('click', function(){
   var t = DB.byId(mr.teacherId);
   pendingBooking = {teacherId: mr.teacherId, date: sCS.selDate, time: sCS.selTime};
   document.getElementById('modal-appt-detail').innerHTML =
-    '<b>Ogretim Uyesi:</b> '+fullName(t)+'<br><b>Tarih:</b> '+formatDate(sCS.selDate)+'<br><b>Saat:</b> '+sCS.selTime;
+    '<b>Ogretim Uyesi:</b> '+hName(t)+'<br><b>Tarih:</b> '+formatDate(sCS.selDate)+'<br><b>Saat:</b> '+esc(sCS.selTime);
   openModal('modal-appt');
 });
 
@@ -473,7 +481,7 @@ function apptHTML(a, p) {
   var d = new Date(a.date+'T00:00:00');
   var mons = ['Oca','Sub','Mar','Nis','May','Haz','Tem','Agu','Eyl','Eki','Kas','Ara'];
   return '<div class="appt-item"><div class="appt-date"><div class="aday">'+d.getDate()+'</div><div class="amon">'+mons[d.getMonth()]+'</div></div>'
-    +'<div class="appt-info"><div class="appt-title">'+fullName(p)+'</div><div class="appt-time">'+a.time+' — '+(p.faculty||'')+'</div></div>'
+    +'<div class="appt-info"><div class="appt-title">'+hName(p)+'</div><div class="appt-time">'+esc(a.time)+' — '+esc(p.faculty||'')+'</div></div>'
     +'<span class="badge '+sbadge(a.status)+'">'+salabel(a.status)+'</span></div>';
 }
 function loadSRequests(){
@@ -484,14 +492,14 @@ function loadSRequests(){
   });
   DB.getAP().filter(function(a){ return a.studentId===CU.id; }).forEach(function(a){
     var t = DB.byId(a.teacherId); if (!t) return;
-    html += reqItem(t, 'Randevu: '+formatDate(a.date)+' - '+a.time, sbadge(a.status), salabel(a.status), 'var(--accent3)', 'var(--accent)');
+    html += reqItem(t, 'Randevu: '+esc(formatDate(a.date)+' - '+a.time), sbadge(a.status), salabel(a.status), 'var(--accent3)', 'var(--accent)');
   });
   document.getElementById('s-requests-list').innerHTML = html||'<div class="empty-state"><p>Talep bulunmuyor</p></div>';
 }
 function reqItem(p, detail, bc, bl, g1, g2) {
   g1 = g1||'#43e8b0'; g2 = g2||'#6c63ff';
-  return '<div class="request-item"><div class="req-av" style="background:linear-gradient(135deg,'+g1+','+g2+')">'+p.name[0]+'</div>'
-    +'<div class="req-info"><div class="req-name">'+fullName(p)+'</div><div class="req-detail">'+detail+'</div></div>'
+  return '<div class="request-item"><div class="req-av" style="background:linear-gradient(135deg,'+g1+','+g2+')">'+initial(p)+'</div>'
+    +'<div class="req-info"><div class="req-name">'+hName(p)+'</div><div class="req-detail">'+detail+'</div></div>'
     +'<span class="badge '+bc+'">'+bl+'</span></div>';
 }
 
@@ -524,11 +532,11 @@ function renderMentorGrid(ts){
       ? '<span class="badge badge-green" style="display:block;text-align:center;">Mentorunuz</span>'
       : isPend
         ? '<span class="badge badge-yellow" style="display:block;text-align:center;">Talep Gonderildi</span>'
-        : '<button class="btn btn-primary" style="font-size:13px;padding:10px;" data-mentor-req="'+t.id+'">Mentor Talebi Gonder</button>';
-    return '<div class="mentor-card '+(isM?'selected-mentor':'')+'"><div class="mentor-avatar">'+t.name[0]+'</div>'
-      +'<div class="mentor-name">'+fullName(t)+'</div><div class="mentor-dept">'+t.faculty+' / '+t.dept+'</div>'
-      +'<div class="mentor-tags">'+(t.expertise||'').split(',').map(function(e){ return '<span class="mentor-tag">'+e.trim()+'</span>'; }).join('')+'</div>'
-      +'<div class="mentor-meta">Kat: '+(t.floor||'—')+' &nbsp;|&nbsp; Oda: '+(t.room||'—')+'</div>'
+        : '<button class="btn btn-primary" style="font-size:13px;padding:10px;" data-mentor-req="'+esc(t.id)+'">Mentor Talebi Gonder</button>';
+    return '<div class="mentor-card '+(isM?'selected-mentor':'')+'"><div class="mentor-avatar">'+initial(t)+'</div>'
+      +'<div class="mentor-name">'+hName(t)+'</div><div class="mentor-dept">'+esc(t.faculty)+' / '+esc(t.dept)+'</div>'
+      +'<div class="mentor-tags">'+(t.expertise||'').split(',').map(function(e){ return '<span class="mentor-tag">'+esc(e.trim())+'</span>'; }).join('')+'</div>'
+      +'<div class="mentor-meta">Kat: '+esc(t.floor||'—')+' &nbsp;|&nbsp; Oda: '+esc(t.room||'—')+'</div>'
       +'<hr class="divider">'+btn+'</div>';
   }).join('');
   grid.querySelectorAll('[data-mentor-req]').forEach(function(btn){
@@ -625,12 +633,12 @@ function renderSlots(p, date){
     re.innerHTML=dayAP.map(function(a){
       var s=DB.byId(a.studentId);
       var actions=a.status==='pending'
-        ?'<button class="btn btn-success btn-sm" data-resp-appt="'+a.id+'" data-resp-status="confirmed">Evet</button>'
-         +'<button class="btn btn-danger btn-sm" data-resp-appt="'+a.id+'" data-resp-status="rejected">Hayir</button>'
+        ?'<button class="btn btn-success btn-sm" data-resp-appt="'+esc(a.id)+'" data-resp-status="confirmed">Evet</button>'
+         +'<button class="btn btn-danger btn-sm" data-resp-appt="'+esc(a.id)+'" data-resp-status="rejected">Hayir</button>'
         :'<span class="badge '+sbadge(a.status)+'">'+salabel(a.status)+'</span>';
       return '<div class="request-item" style="margin-bottom:8px;">'
-        +'<div class="req-av" style="background:linear-gradient(135deg,var(--accent3),var(--accent));">'+(s?s.name[0]:'?')+'</div>'
-        +'<div class="req-info"><div class="req-name">'+(s?s.name+' '+s.surname:'—')+'</div><div class="req-detail">'+a.time+'</div></div>'
+        +'<div class="req-av" style="background:linear-gradient(135deg,var(--accent3),var(--accent));">'+initial(s)+'</div>'
+        +'<div class="req-info"><div class="req-name">'+(s?esc(s.name+' '+s.surname):'—')+'</div><div class="req-detail">'+esc(a.time)+'</div></div>'
         +'<div class="req-actions">'+actions+'</div></div>';
     }).join('');
     re.querySelectorAll('[data-resp-appt]').forEach(function(btn){
@@ -658,11 +666,11 @@ function loadT(){
   var pendEl=document.getElementById('t-pending-requests');
   pendEl.innerHTML=myPend.length?myPend.map(function(r){
     var s=DB.byId(r.studentId);
-    return s?'<div class="request-item"><div class="req-av">'+s.name[0]+'</div>'
-      +'<div class="req-info"><div class="req-name">'+s.name+' '+s.surname+'</div><div class="req-detail">'+s.faculty+' - '+(s.grade||'')+'</div></div>'
+    return s?'<div class="request-item"><div class="req-av">'+initial(s)+'</div>'
+      +'<div class="req-info"><div class="req-name">'+esc(s.name+' '+s.surname)+'</div><div class="req-detail">'+esc(s.faculty)+' - '+esc(s.grade||'')+'</div></div>'
       +'<div class="req-actions">'
-      +'<button class="btn btn-success btn-sm" data-resp-mr="'+r.id+'" data-resp-status="accepted">Evet</button>'
-      +'<button class="btn btn-danger btn-sm" data-resp-mr="'+r.id+'" data-resp-status="rejected">Hayir</button>'
+      +'<button class="btn btn-success btn-sm" data-resp-mr="'+esc(r.id)+'" data-resp-status="accepted">Evet</button>'
+      +'<button class="btn btn-danger btn-sm" data-resp-mr="'+esc(r.id)+'" data-resp-status="rejected">Hayir</button>'
       +'</div></div>':'';
   }).join(''):'<div class="empty-state"><p>Bekleyen talep yok</p></div>';
 
@@ -677,8 +685,8 @@ function loadT(){
   var stEl=document.getElementById('t-students-list');
   stEl.innerHTML=mySt.length?mySt.map(function(r){
     var s=DB.byId(r.studentId);
-    return s?'<div class="request-item"><div class="req-av" style="background:linear-gradient(135deg,var(--accent3),var(--accent))">'+s.name[0]+'</div>'
-      +'<div class="req-info"><div class="req-name">'+s.name+' '+s.surname+'</div><div class="req-detail">'+s.email+' - '+(s.grade||'')+'</div></div>'
+    return s?'<div class="request-item"><div class="req-av" style="background:linear-gradient(135deg,var(--accent3),var(--accent))">'+initial(s)+'</div>'
+      +'<div class="req-info"><div class="req-name">'+esc(s.name+' '+s.surname)+'</div><div class="req-detail">'+esc(s.email)+' - '+esc(s.grade||'')+'</div></div>'
       +'<span class="badge badge-green">Aktif</span></div>':'';
   }).join(''):'<div class="empty-state"><p>Henuz ogreciniz yok</p></div>';
 
@@ -687,11 +695,11 @@ function loadT(){
   allEl.innerHTML=allMR.length?allMR.map(function(r){
     var s=DB.byId(r.studentId);
     var actions=r.status==='pending'
-      ?'<button class="btn btn-success btn-sm" data-resp-mr="'+r.id+'" data-resp-status="accepted">Kabul</button>'
-       +'<button class="btn btn-danger btn-sm" data-resp-mr="'+r.id+'" data-resp-status="rejected">Reddet</button>'
+      ?'<button class="btn btn-success btn-sm" data-resp-mr="'+esc(r.id)+'" data-resp-status="accepted">Kabul</button>'
+       +'<button class="btn btn-danger btn-sm" data-resp-mr="'+esc(r.id)+'" data-resp-status="rejected">Reddet</button>'
       :'<span class="badge '+sbadge(r.status)+'">'+slabel(r.status)+'</span>';
-    return s?'<div class="request-item"><div class="req-av">'+s.name[0]+'</div>'
-      +'<div class="req-info"><div class="req-name">'+s.name+' '+s.surname+'</div><div class="req-detail">Mentor Talebi</div></div>'
+    return s?'<div class="request-item"><div class="req-av">'+initial(s)+'</div>'
+      +'<div class="req-info"><div class="req-name">'+esc(s.name+' '+s.surname)+'</div><div class="req-detail">Mentor Talebi</div></div>'
       +'<div class="req-actions">'+actions+'</div></div>':'';
   }).join(''):'<div class="empty-state"><p>Talep yok</p></div>';
 
@@ -802,21 +810,21 @@ function renderAdminTable(key) {
     document.getElementById('stu-info').textContent = infoText;
     document.querySelector('#tbl-students tbody').innerHTML = slice.map(function(s){
       var mId = mrByStudent[s.id], m = mId ? uMap[mId] : null;
-      return '<tr><td>'+s.name+' '+s.surname+'</td><td>'+s.email+'</td><td>'+(s.faculty||'—')+'</td><td>'+(s.dept||'—')+'</td><td>'+(s.grade||'—')+'</td>'
-        +'<td>'+(m ? fullName(m) : '<span class="badge badge-red">Yok</span>')+'</td></tr>';
+      return '<tr><td>'+esc(s.name+' '+s.surname)+'</td><td>'+esc(s.email)+'</td><td>'+esc(s.faculty||'—')+'</td><td>'+esc(s.dept||'—')+'</td><td>'+esc(s.grade||'—')+'</td>'
+        +'<td>'+(m ? hName(m) : '<span class="badge badge-red">Yok</span>')+'</td></tr>';
     }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:16px;">Sonuc bulunamadi</td></tr>';
   }
   if (key === 'tea') {
     document.getElementById('tea-info').textContent = infoText;
     document.querySelector('#tbl-teachers tbody').innerHTML = slice.map(function(t){
-      return '<tr><td>'+fullName(t)+'</td><td>'+t.email+'</td><td>'+(t.faculty||'—')+'</td><td>'+(t.dept||'—')+'</td><td>'+(t.expertise||'—')+'</td><td>'+(t.floor||'—')+' / '+(t.room||'—')+'</td></tr>';
+      return '<tr><td>'+hName(t)+'</td><td>'+esc(t.email)+'</td><td>'+esc(t.faculty||'—')+'</td><td>'+esc(t.dept||'—')+'</td><td>'+esc(t.expertise||'—')+'</td><td>'+esc(t.floor||'—')+' / '+esc(t.room||'—')+'</td></tr>';
     }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:16px;">Sonuc bulunamadi</td></tr>';
   }
   if (key === 'mat') {
     document.getElementById('mat-info').textContent = infoText;
     document.querySelector('#tbl-matches tbody').innerHTML = slice.map(function(r){
       var s=uMap[r.studentId], t=uMap[r.teacherId];
-      return '<tr><td>'+(s?s.name+' '+s.surname:'—')+'</td><td>'+fullName(t)+'</td><td>'+(t?t.faculty:'—')+'</td>'
+      return '<tr><td>'+(s?esc(s.name+' '+s.surname):'—')+'</td><td>'+hName(t)+'</td><td>'+(t?esc(t.faculty):'—')+'</td>'
         +'<td><span class="badge '+sbadge(r.status)+'">'+slabel(r.status)+'</span></td></tr>';
     }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:16px;">Sonuc bulunamadi</td></tr>';
   }
@@ -824,7 +832,7 @@ function renderAdminTable(key) {
     document.getElementById('ap-info').textContent = infoText;
     document.querySelector('#tbl-appts tbody').innerHTML = slice.map(function(a){
       var s=uMap[a.studentId], t=uMap[a.teacherId];
-      return '<tr><td>'+(s?s.name+' '+s.surname:'—')+'</td><td>'+fullName(t)+'</td><td>'+formatDate(a.date)+'</td><td>'+a.time+'</td>'
+      return '<tr><td>'+(s?esc(s.name+' '+s.surname):'—')+'</td><td>'+hName(t)+'</td><td>'+esc(formatDate(a.date))+'</td><td>'+esc(a.time)+'</td>'
         +'<td><span class="badge '+sbadge(a.status)+'">'+salabel(a.status)+'</span></td></tr>';
     }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:16px;">Sonuc bulunamadi</td></tr>';
   }
