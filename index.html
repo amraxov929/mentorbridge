@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MentorBridge</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="page-login" class="page active">
+  <div class="auth-wrap">
+    <div class="auth-card" style="max-width:440px;">
+      <div class="auth-logo"><div class="dot"></div><span>MentorBridge</span></div>
+      <h1 class="auth-title">Giris Yap</h1>
+      <div id="login-error" class="error-msg"></div>
+      <div class="form-group">
+        <label>E-Posta</label>
+        <input type="text" id="login-email" placeholder="ornek@universite.edu.tr">
+      </div>
+      <div class="form-group">
+        <label>Parola</label>
+        <input type="password" id="login-password" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary" id="btn-login">Giris Yap</button>
+      <div class="auth-switch">Hesabin yok mu? <a id="goto-register">Kayit Ol</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="page-register" class="page">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo"><div class="dot"></div><span>MentorBridge</span></div>
+      <h1 class="auth-title">Hesap Olustur</h1>
+      <div class="role-tabs">
+        <div class="role-tab active" id="tab-student">Ogrenci</div>
+        <div class="role-tab" id="tab-teacher">Ogretim Uyesi</div>
+      </div>
+      <div id="reg-error" class="error-msg"></div>
+      <div id="reg-success" class="success-msg"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Ad</label><input type="text" id="reg-name" placeholder="Adiniz"></div>
+        <div class="form-group"><label>Soyad</label><input type="text" id="reg-surname" placeholder="Soyadiniz"></div>
+      </div>
+      <div id="teacher-field-title" class="form-group" style="display:none;">
+        <label>Unvan</label>
+        <select id="reg-title">
+          <option value="">Unvan Secin</option>
+          <option>Prof. Dr.</option><option>Doc. Dr.</option><option>Dr. Ogr. Uyesi</option>
+          <option>Arst. Gor. Dr.</option><option>Arst. Gor.</option><option>Ogr. Gor.</option>
+        </select>
+      </div>
+      <div id="student-field-class" class="form-group">
+        <label>Sinif</label>
+        <select id="reg-class">
+          <option value="">Sinif Secin</option>
+          <option>1. Sinif</option><option>2. Sinif</option><option>3. Sinif</option><option>4. Sinif</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>E-Posta <span style="font-size:11px;text-transform:none;color:var(--text3);">("@" olmali)</span></label>
+        <input type="email" id="reg-email" placeholder="ornek@universite.edu.tr">
+      </div>
+      <div class="form-group">
+        <label>Parola <span style="font-size:11px;text-transform:none;color:var(--text3);">(min 6 karakter)</span></label>
+        <input type="password" id="reg-password" placeholder="••••••••">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fakulte</label>
+          <select id="reg-faculty">
+            <option value="">Fakulte Secin</option>
+            <option>Muhendislik Fakultesi</option><option>Tip Fakultesi</option>
+            <option>Iktisadi ve Idari Bilimler</option><option>Fen-Edebiyat Fakultesi</option>
+            <option>Hukuk Fakultesi</option><option>Egitim Fakultesi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Bolum</label>
+          <select id="reg-dept"><option value="">Once Fakulte Secin</option></select>
+        </div>
+      </div>
+      <div id="teacher-fields" style="display:none;">
+        <div class="form-group">
+          <label>Uzmanlik Alani</label>
+          <input type="text" id="reg-expertise" placeholder="or. Yapay Zeka, Veri Bilimi">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Kat</label>
+            <select id="reg-floor">
+              <option value="">Kat Secin</option>
+              <option>Zemin Kat</option><option>1. Kat</option><option>2. Kat</option>
+              <option>3. Kat</option><option>4. Kat</option><option>5. Kat</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Oda Numarasi</label>
+            <input type="text" id="reg-room" placeholder="or. 204">
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btn-register">Kayit Ol</button>
+      <div class="auth-switch">Zaten hesabin var mi? <a id="goto-login">Giris Yap</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- STUDENT -->
+<div id="page-student" class="page">
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="sidebar-logo"><div class="dot"></div><span>MentorBridge</span></div>
+      <div class="sidebar-user"><div class="uname" id="s-username">—</div><span class="role-badge">Ogrenci</span></div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-section="s-home" data-dash="student">Ana Sayfa</div>
+        <div class="nav-item" data-section="s-mentors" data-dash="student">Mentor Bul</div>
+        <div class="nav-item" data-section="s-calendar" data-dash="student">Randevularim</div>
+        <div class="nav-item" data-section="s-requests" data-dash="student">Taleplerim</div>
+      </nav>
+      <div class="sidebar-footer"><button class="btn btn-outline btn-sm" style="width:100%;" id="s-logout">Cikis Yap</button></div>
+    </aside>
+    <main class="main-content">
+      <div id="s-home" class="section active">
+        <div class="page-header"><h2>Hos Geldin</h2><p>Mentor sistemi uzerinden randevu alabilirsin.</p></div>
+        <div class="cards-grid">
+          <div class="stat-card c1"><div class="slabel">Mentorun</div><div class="svalue" id="s-stat-mentor">—</div><div class="ssub">Atanmis mentor</div></div>
+          <div class="stat-card c2"><div class="slabel">Randevular</div><div class="svalue" id="s-stat-appt">0</div><div class="ssub">Toplam randevu</div></div>
+          <div class="stat-card c3"><div class="slabel">Bekleyen</div><div class="svalue" id="s-stat-pending">0</div><div class="ssub">Onay bekliyor</div></div>
+          <div class="stat-card c4"><div class="slabel">Sinif</div><div class="svalue" id="s-stat-class">—</div><div class="ssub">Aktif donem</div></div>
+        </div>
+        <div class="card"><div class="card-title">Yaklasan Randevular</div><div id="s-upcoming-list"><div class="empty-state"><p>Henuz randevun yok</p></div></div></div>
+      </div>
+      <div id="s-mentors" class="section">
+        <div class="page-header"><h2>Mentor Bul</h2><p>Filtreleyerek sana uygun ogretim uyesini sec.</p></div>
+        <div class="filters">
+          <input class="search-input" id="mentor-search" placeholder="Isim veya uzmanlik ara...">
+          <select class="filter-select" id="filter-faculty">
+            <option value="">Tum Fakulteler</option>
+            <option>Muhendislik Fakultesi</option><option>Tip Fakultesi</option>
+            <option>Iktisadi ve Idari Bilimler</option><option>Fen-Edebiyat Fakultesi</option>
+            <option>Hukuk Fakultesi</option><option>Egitim Fakultesi</option>
+          </select>
+          <select class="filter-select" id="filter-dept"><option value="">Tum Bolumler</option></select>
+          <select class="filter-select" id="filter-title">
+            <option value="">Tum Unvanlar</option>
+            <option>Prof. Dr.</option><option>Doc. Dr.</option><option>Dr. Ogr. Uyesi</option>
+            <option>Arst. Gor. Dr.</option><option>Arst. Gor.</option><option>Ogr. Gor.</option>
+          </select>
+          <select class="filter-select" id="filter-floor">
+            <option value="">Tum Katlar</option>
+            <option>Zemin Kat</option><option>1. Kat</option><option>2. Kat</option>
+            <option>3. Kat</option><option>4. Kat</option><option>5. Kat</option>
+          </select>
+        </div>
+        <div id="mentor-grid" class="mentor-grid"></div>
+      </div>
+      <div id="s-calendar" class="section">
+        <div class="page-header"><h2>Randevu Takvimi</h2><p>Dolu saatler kirmizi gosterilir, o saatlere talep gonderemezsin.</p></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div class="card">
+            <div class="card-title">Takvim</div>
+            <div id="s-cal"></div>
+            <div id="s-time-slots" style="display:none;margin-top:20px;">
+              <h4 id="s-slot-label" style="font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;"></h4>
+              <div class="slots-grid" id="s-slots-grid"></div>
+              <button class="btn btn-primary mt-16" id="s-book-btn" style="display:none;">Randevu Talep Et</button>
+            </div>
+          </div>
+          <div class="card"><div class="card-title">Randevularim</div><div id="s-appt-list"><div class="empty-state"><p>Randevun bulunmuyor</p></div></div></div>
+        </div>
+      </div>
+      <div id="s-requests" class="section">
+        <div class="page-header"><h2>Taleplerim</h2><p>Mentor ve randevu taleplerinin durumu</p></div>
+        <div id="s-requests-list"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- TEACHER -->
+<div id="page-teacher" class="page">
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="sidebar-logo"><div class="dot"></div><span>MentorBridge</span></div>
+      <div class="sidebar-user"><div class="uname" id="t-username">—</div><span class="role-badge teacher">Ogretim Uyesi</span></div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-section="t-home" data-dash="teacher">Ana Sayfa</div>
+        <div class="nav-item" data-section="t-students" data-dash="teacher">Ogrencilerim</div>
+        <div class="nav-item" data-section="t-calendar" data-dash="teacher">Takvim</div>
+        <div class="nav-item" data-section="t-requests" data-dash="teacher">Gelen Talepler</div>
+      </nav>
+      <div class="sidebar-footer"><button class="btn btn-outline btn-sm" style="width:100%;" id="t-logout">Cikis Yap</button></div>
+    </aside>
+    <main class="main-content">
+      <div id="t-home" class="section active">
+        <div class="page-header"><h2>Kontrol Paneli</h2><p>Mentor sistemi genel bakisi</p></div>
+        <div class="cards-grid">
+          <div class="stat-card c1"><div class="slabel">Ogrencilerim</div><div class="svalue" id="t-stat-students">0</div><div class="ssub">Aktif menteeler</div></div>
+          <div class="stat-card c2"><div class="slabel">Randevular</div><div class="svalue" id="t-stat-appts">0</div><div class="ssub">Toplam gorusme</div></div>
+          <div class="stat-card c3"><div class="slabel">Bekleyen</div><div class="svalue" id="t-stat-pending">0</div><div class="ssub">Onay bekliyor</div></div>
+          <div class="stat-card c4"><div class="slabel">Odaniz</div><div class="svalue" id="t-stat-room">—</div><div class="ssub">Konum</div></div>
+        </div>
+        <div class="card"><div class="card-title">Bekleyen Mentor Talepleri</div><div id="t-pending-requests"></div></div>
+      </div>
+      <div id="t-students" class="section">
+        <div class="page-header"><h2>Ogrencilerim</h2><p>Mentorluk yaptigin ogrenciler</p></div>
+        <div id="t-students-list"></div>
+      </div>
+      <div id="t-calendar" class="section">
+        <div class="page-header"><h2>Randevu Takvimi</h2><p>Musaitlik ve randevu yonetimi</p></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div class="card">
+            <div class="card-title">Takvim</div>
+            <div id="t-cal"></div>
+            <div id="t-time-slots" style="display:none;margin-top:20px;">
+              <h4 id="t-slot-label" style="font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;"></h4>
+              <div class="slots-grid" id="t-slots-grid"></div>
+            </div>
+          </div>
+          <div class="card"><div class="card-title">Randevu Talepleri</div><div id="t-appt-requests"><div class="empty-state"><p>Takvimden bir gun secin</p></div></div></div>
+        </div>
+      </div>
+      <div id="t-requests" class="section">
+        <div class="page-header"><h2>Gelen Talepler</h2><p>Tum mentor ve randevu talepleri</p></div>
+        <div id="t-all-requests"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="page-admin" class="page">
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="sidebar-logo"><div class="dot"></div><span>MentorBridge</span></div>
+      <div class="sidebar-user"><div class="uname">Admin</div><span class="role-badge admin">Yonetici</span></div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-section="a-home" data-dash="admin">Genel Bakis</div>
+        <div class="nav-item" data-section="a-users" data-dash="admin">Kullanicilar</div>
+        <div class="nav-item" data-section="a-matches" data-dash="admin">Eslestirmeler</div>
+        <div class="nav-item" data-section="a-appts" data-dash="admin">Randevular</div>
+      </nav>
+      <div class="sidebar-footer"><button class="btn btn-outline btn-sm" style="width:100%;" id="a-logout">Cikis Yap</button></div>
+    </aside>
+    <main class="main-content">
+      <div id="a-home" class="section active">
+        <div class="page-header"><h2>Yonetim Paneli</h2><p>Sistem genel istatistikleri</p></div>
+        <div class="cards-grid">
+          <div class="stat-card c1"><div class="slabel">Toplam Ogrenci</div><div class="svalue" id="a-stat-s">0</div></div>
+          <div class="stat-card c2"><div class="slabel">Ogretim Uyesi</div><div class="svalue" id="a-stat-t">0</div></div>
+          <div class="stat-card c3"><div class="slabel">Eslesmeler</div><div class="svalue" id="a-stat-m">0</div></div>
+          <div class="stat-card c4"><div class="slabel">Randevular</div><div class="svalue" id="a-stat-a">0</div></div>
+        </div>
+      </div>
+      <div id="a-users" class="section">
+        <div class="page-header"><h2>Kullanici Yonetimi</h2></div>
+        <div class="admin-tabs">
+          <div class="admin-tab active" data-atab="a-tab-s">Ogrenciler</div>
+          <div class="admin-tab" data-atab="a-tab-t">Ogretim Uyeleri</div>
+        </div>
+        <div id="a-tab-s" class="admin-tab-content active">
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+              <input id="search-students" class="search-input" placeholder="Ad, soyad veya e-posta ara..." style="flex:1;min-width:200px;">
+              <span id="stu-info" style="font-size:12px;color:var(--text2);white-space:nowrap;"></span>
+              <div style="display:flex;gap:6px;">
+                <button id="stu-prev" class="btn btn-outline btn-sm">Onceki</button>
+                <button id="stu-next" class="btn btn-outline btn-sm">Sonraki</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="tbl-students"><thead><tr><th>Ad Soyad</th><th>E-Posta</th><th>Fakulte</th><th>Bolum</th><th>Sinif</th><th>Mentor</th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </div>
+        <div id="a-tab-t" class="admin-tab-content">
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+              <input id="search-teachers" class="search-input" placeholder="Ad, soyad veya uzmanlik ara..." style="flex:1;min-width:200px;">
+              <span id="tea-info" style="font-size:12px;color:var(--text2);white-space:nowrap;"></span>
+              <div style="display:flex;gap:6px;">
+                <button id="tea-prev" class="btn btn-outline btn-sm">Onceki</button>
+                <button id="tea-next" class="btn btn-outline btn-sm">Sonraki</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="tbl-teachers"><thead><tr><th>Unvan + Ad Soyad</th><th>E-Posta</th><th>Fakulte</th><th>Bolum</th><th>Uzmanlik</th><th>Kat / Oda</th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="a-matches" class="section">
+        <div class="page-header"><h2>Mentor Eslestirmeleri</h2></div>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <input id="search-matches" class="search-input" placeholder="Ogrenci veya mentor ara..." style="flex:1;min-width:200px;">
+            <span id="mat-info" style="font-size:12px;color:var(--text2);white-space:nowrap;"></span>
+            <div style="display:flex;gap:6px;">
+              <button id="mat-prev" class="btn btn-outline btn-sm">Onceki</button>
+              <button id="mat-next" class="btn btn-outline btn-sm">Sonraki</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="tbl-matches"><thead><tr><th>Ogrenci</th><th>Mentor</th><th>Fakulte</th><th>Durum</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </div>
+      <div id="a-appts" class="section">
+        <div class="page-header"><h2>Tum Randevular</h2></div>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <input id="search-appts" class="search-input" placeholder="Ogrenci veya ogretmen ara..." style="flex:1;min-width:200px;">
+            <span id="ap-info" style="font-size:12px;color:var(--text2);white-space:nowrap;"></span>
+            <div style="display:flex;gap:6px;">
+              <button id="ap-prev" class="btn btn-outline btn-sm">Onceki</button>
+              <button id="ap-next" class="btn btn-outline btn-sm">Sonraki</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="tbl-appts"><thead><tr><th>Ogrenci</th><th>Ogretim Uyesi</th><th>Tarih</th><th>Saat</th><th>Durum</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="modal-appt" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">Randevu Talebi</div>
+    <div class="modal-sub">Secilen tarih ve saat icin talep gonderilecek.</div>
+    <div id="modal-appt-detail" style="background:var(--surface2);border-radius:10px;padding:16px;font-size:14px;line-height:1.8;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="modal-appt-cancel">Iptal</button>
+      <button class="btn btn-primary" style="width:auto;" id="modal-appt-confirm">Talebi Gonder</button>
+    </div>
+  </div>
+</div>
+<div id="modal-mentor" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">Mentor Talebi</div>
+    <div class="modal-sub" id="modal-mentor-sub"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="modal-mentor-cancel">Iptal</button>
+      <button class="btn btn-primary" style="width:auto;" id="modal-mentor-confirm">Talep Gonder</button>
+    </div>
+  </div>
+</div>
+
+<div class="notif-wrap" id="notif-wrap"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
